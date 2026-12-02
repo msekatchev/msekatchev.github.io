@@ -9,8 +9,8 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><ellipse cx='50' cy='55' rx='40' ry='36' fill='%23cdb4ff'/><ellipse cx='37' cy='55' rx='5' ry='7' fill='%232b2140'/><ellipse cx='63' cy='55' rx='5' ry='7' fill='%232b2140'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet" />
-  <script type="module" crossorigin src="./assets/index-BhTH57EK.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Dy8p778l.css">
+  <script type="module" crossorigin src="./assets/index-8H-CYid7.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BK5L3Wbq.css">
 </head>
 <body>
   <div id="app"></div>
@@ -19,6 +19,7 @@
     <div id="counters">
       <div id="stars" class="pill"><span class="star">★</span><span id="starCount">0</span></div>
       <div id="berries" class="pill"><span class="berry">🍓</span><span id="berryCount">0</span></div>
+      <div id="friends" class="pill"><span class="globlet-icon"></span><span id="friendCount">0</span></div>
     </div>
     <div id="buttons">
       <button id="colorBtn" aria-label="Change colour">🎨</button>
@@ -34,17 +35,18 @@
       <h2>How to wobble</h2>
       <div class="desk">
         <p><b>WASD / arrows</b> scoot around</p>
-        <p><b>Space</b> jump · press again in the air to double-jump</p>
+        <p><b>Space</b> jump · again in the air to double-jump · <b>a third time to SPLAT</b></p>
         <p><b>Drag</b> to look around · <b>scroll</b> or <b>Q/E</b> to zoom/turn</p>
         <p><b>Click</b> Globby for a boop</p>
       </div>
       <div class="mob">
         <p><b>Left thumb</b> scoot around</p>
-        <p><b>Jump button</b>, tap again in the air to double-jump</p>
+        <p><b>Jump button</b>, tap again in the air to double-jump, <b>a third time to SPLAT</b></p>
         <p><b>Drag on the right</b> to look · pinch to zoom</p>
         <p><b>Tap</b> Globby for a boop</p>
       </div>
       <p>Find the ★ stars and munch the 🍓 strawberries! Red mushrooms are bouncy.</p>
+      <p class="secrets">Out there somewhere: lost baby globlets, floating bubbles, geysers, bell circles, sparkly buried treasure, blueberries, spicy chilis and squelchy mud…</p>
     </div>
   </div>
 
@@ -57,6 +59,8 @@
       <p class="hint mob">left thumb to scoot · ⤒ to jump (twice!) · drag right side to look</p>
     </div>
   </div>
+
+  <div id="toast"></div>
 
   <div id="joy"><div id="knob"></div></div>
   <button id="jumpBtn" aria-label="Jump">⤒</button>
