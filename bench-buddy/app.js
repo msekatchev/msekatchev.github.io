@@ -60,7 +60,7 @@ function defaultState() {
       cebr3: { pos: [0, 0, DEFAULT_PARAMS.fiberToCeBr3], rot: [0, 0, 0] },
     },
     bricks: [defaultBrick()],
-    show: { table: true, box: true, lid: false, holders: true, xray: false, photons: true },
+    show: { table: true, box: true, lid: false, holders: true, xray: false, photons: true, source: true },
   };
 }
 
@@ -212,7 +212,7 @@ function buildCeBr3(p) {
 function buildBrick(b) {
   const r = Math.min(2, Math.min(...b.dims) / 6);
   const g = new RoundedBoxGeometry(b.dims[0], b.dims[1], b.dims[2], 3, r);
-  const m = mesh(g, PALETTE.lead(), "Lead brick", { solid: true });
+  const m = mesh(g, PALETTE.lead(), { G4_W: "Tungsten block", G4_Fe: "Steel block", G4_Cu: "Copper block", G4_POLYETHYLENE: "Plastic block" }[b.material] ?? "Lead brick", { solid: true });
   if (b.material !== "G4_Pb") m.material.color.set({ G4_W: 0x8f9bb3, G4_Fe: 0xa58f86, G4_Cu: 0xe0a07a, G4_POLYETHYLENE: 0xf3f0ea }[b.material] ?? 0x7e879b);
   return [m];
 }
@@ -337,6 +337,7 @@ function readTransform(g) {
 
 function applyShow() {
   const s = state.show, xr = s.xray;
+  if (s.source === undefined) s.source = true;      // states saved before the source toggle existed
   tableGroup.visible = s.table;
   boxGroup.visible = s.box;
   scene.traverse((o) => {
@@ -351,7 +352,11 @@ function applyShow() {
       m.opacity = op; m.transparent = op < 1; m.depthWrite = op >= 0.6;
     }
   });
-  photons.visible = s.photons;
+  // sealed source + collimator + holder: hidden when the layout has no sealed source (e.g. the Th-232 rods)
+  const srcOn = s.source !== false;
+  if (groups.source) groups.source.traverse((o) => { if (o.isMesh) o.visible = srcOn && (o.userData.holder ? s.holders : true); });
+  photons.visible = s.photons && srcOn;
+  if (typeof refreshLive === "function") refreshLive();
   document.querySelectorAll("[data-toggle]").forEach((b) => b.classList.toggle("on", !!s[b.dataset.toggle]));
 }
 
@@ -534,6 +539,7 @@ function exportMacro() {
   L.push(`/cebr3/geom/table ${state.show.table}`);
   L.push(`/cebr3/geom/box ${state.show.box}`);
   const ext = [];
+  if (state.show.source === false) ext.push("#/cebr3/geom/source false");
   for (const id of ["source", "fiber", "cebr3"]) if (!partFits(id)) {
     const s = state.parts[id];
     ext.push(`#/cebr3/place/${id} ${s.pos.map(f3).join(" ")} ${s.rot.map(f3).join(" ")}`);
@@ -553,7 +559,7 @@ function exportMacro() {
   return L.join("\n") + "\n";
 }
 function importMacro(text) {
-  const s = defaultState(); s.bricks = []; s.show = { ...state.show };
+  const s = defaultState(); s.bricks = []; s.show = { ...state.show, source: true };
   let sawGeom = false;
   for (let line of text.split(/\r?\n/)) {
     line = line.trim();
@@ -562,6 +568,7 @@ function importMacro(text) {
     if (!line.startsWith("/cebr3/")) continue;
     const [cmd, ...args] = line.split(/\s+/);
     const m = cmd.match(/^\/cebr3\/geom\/(\w+)$/);
+    if (m && m[1] === "source") { s.show.source = /^(true|1)$/i.test(args[0]); continue; }   // Bench Buddy only
     if (m && !ext) {
       sawGeom = true;
       const k = m[1], v = args[0];
@@ -718,7 +725,7 @@ function refreshLive() {
   let html;
   if (partFits("source") && partFits("cebr3") && partFits("fiber")) {
     const d1 = fb.pos[2] - src.pos[2], d2 = ce.pos[2] - fb.pos[2];
-    html = `<span>☢️→🧵 collimator face → fiber axis <b>${d1.toFixed(1)} mm</b></span>` +
+    html = (state.show.source === false ? "" : `<span>☢️→🧵 collimator face → fiber axis <b>${d1.toFixed(1)} mm</b></span>`) +
            `<span>🧵→🔮 fiber axis → CeBr₃ face <b>${d2.toFixed(1)} mm</b></span>`;
   } else {
     // off-axis layout: follow the beam to the fiber, then measure the scatter to the CeBr3
@@ -804,7 +811,9 @@ $("#exportBtn").onclick = () => { download("geometry_bench_buddy.mac", exportMac
 // built-in geometries: null = the geometry.mac defaults, otherwise a .mac in presets/ (read like an export)
 const PRESETS = [
   ["Oct 30 on-axis (geometry.mac)", null],
-  ["90° side scatter + lead wall", "presets/sidescatter_90deg.mac"],
+  ["90° side scatter + 1 lead brick", "presets/sidescatter_90deg.mac"],
+  ["90° side scatter + 2 lead bricks", "presets/sidescatter_90deg_2bricks.mac"],
+  ["Th-232 rods in a lead channel (winter break)", "presets/th232_rods_lead_channel.mac"],
 ];
 for (const [name, file] of PRESETS) {
   const o = document.createElement("option"); o.value = file ?? "default"; o.textContent = name; $("#presetSel").appendChild(o);

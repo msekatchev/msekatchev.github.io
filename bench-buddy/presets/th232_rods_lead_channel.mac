@@ -1,0 +1,62 @@
+# Bench Buddy preset: Th-232 rods in a lead channel, for a long coincidence run over the winter break (Dec 11 2026).
+# Fiber and CeBr3 stay exactly where they were on Oct 30 (geometry.mac: fiber at the origin, CeBr3 front face 35 mm
+# behind it). The sealed source, tungsten collimator and source holder are removed (toggle "Source" off).
+# Source: 14 thoriated-tungsten welding rods (~2% Th-232, 3-4 mm diameter, 3-6 in long) in a plastic bag, bundled
+# along the beam axis (z), pointing at the fiber and the CeBr3. Drawn as a 16 x 16 x 152.4 mm tungsten block
+# (the longest rods, 6 in), tips 20 mm from the fiber axis, raised to the fiber height (centre y = 0) on a plastic
+# spacer 45.4 mm tall (any wood / foam / PLA block that fits the 20 mm gap).
+# Shielding channel: three of the lab's 2 x 4 x 8 in lead bricks (26.3 lb each), 8 in along the beam:
+#   - two standing on edge (2 in thick in x, 4 in tall), inner faces 20 mm apart (x = +-10), on the table
+#   - one lying flat on top of them (4 in wide, 2 in thick), spanning the gap with ~41 mm resting on each side brick
+#   - all three start 15 mm in front of the fiber axis (z = -15) and run back to z = -218.2; open at both ends
+# The fiber posts sit at x = +-95 mm, z = -9.5..9.5, clear of the channel.
+#
+# Source
+/cebr3/geom/sourceDiameter 25
+/cebr3/geom/sourceThickness 3.2
+/cebr3/geom/activeDiameter 5
+/cebr3/geom/activeThickness 0.2
+# Collimator
+/cebr3/geom/collimatorMaterial W97
+/cebr3/geom/collimatorOD 50
+/cebr3/geom/collimatorLength 20
+/cebr3/geom/collimatorHole 3
+/cebr3/geom/collimatorToFiber 9
+# Fiber
+/cebr3/geom/fiberDiameter 2
+/cebr3/geom/fiberLength 240
+/cebr3/geom/cladFraction 0.03
+/cebr3/geom/teflonLayers 2
+/cebr3/geom/teflonLayerThickness 0.08
+/cebr3/geom/sipmSize 2
+/cebr3/geom/sipmThickness 0.5
+# CeBr3
+/cebr3/geom/fiberToCeBr3 35
+/cebr3/geom/frontCanOD 29
+/cebr3/geom/frontCanLength 26
+/cebr3/geom/rearCanOD 41
+/cebr3/geom/rearCanLength 36
+/cebr3/geom/canWall 0.5
+/cebr3/geom/crystalDiameter 25
+/cebr3/geom/crystalLength 25
+/cebr3/geom/windowThickness 1
+/cebr3/geom/sipmArrayThickness 0.5
+/cebr3/geom/pcbThickness 1.6
+# Table & box
+/cebr3/geom/tableTop -53.4
+/cebr3/geom/boxWall 19.05
+/cebr3/geom/holders true
+/cebr3/geom/table true
+/cebr3/geom/box true
+#
+# ---- Bench Buddy extras (no sealed source; bricks need the /cebr3/brick commands) ----
+#/cebr3/geom/source false
+#   rods: 16 x 16 x 152.4 W at (0, 0, -96.2);  spacer: 18 x 45.4 x 152.4 plastic at (0, -30.7, -96.2)
+#   side bricks: 101.6 x 50.8 x 203.2 rotated 90 deg about z -> 50.8 (x) x 101.6 (y) x 203.2 (z),
+#                at x = +-35.4, y = tableTop + 50.8 = -2.6, z = -15 - 101.6 = -116.6
+#   top brick:   101.6 (x) x 50.8 (y) x 203.2 (z) at y = tableTop + 101.6 + 25.4 = 73.6
+#/cebr3/brick/add G4_W 16 16 152.4 0 0 -96.2 0 0 0
+#/cebr3/brick/add G4_POLYETHYLENE 18 45.4 152.4 0 -30.7 -96.2 0 0 0
+#/cebr3/brick/add G4_Pb 101.6 50.8 203.2 35.4 -2.6 -116.6 0 0 90
+#/cebr3/brick/add G4_Pb 101.6 50.8 203.2 -35.4 -2.6 -116.6 0 0 90
+#/cebr3/brick/add G4_Pb 101.6 50.8 203.2 0 73.6 -116.6 0 0 0

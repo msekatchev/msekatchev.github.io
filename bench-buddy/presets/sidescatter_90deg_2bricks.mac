@@ -1,0 +1,60 @@
+# Bench Buddy preset: 90 deg side-scatter geometry with TWO lead bricks (10.16 cm of lead), Nov 23 2026.
+# Same layout idea as sidescatter_90deg.mac (beam spot at the fiber centre, source and CeBr3 at +-45 deg to the
+# fiber normal, 90 deg scattering angle), but the wall is two of the lab's 8 x 4 x 2 in lead bricks
+# (26.3 lb each, 11.37 g/cm3) side by side, centred on x = 0, so 101.6 mm of lead between source and CeBr3:
+# 1275 keV unscattered transmission ~0.1 % (vs ~3.4 % with one brick); 511 keV ~1e-8.
+# To make room for the second brick:
+#   - collimator exit face -> beam spot 100 mm (was 95): collimator rim ~2 mm from the +x brick
+#   - beam spot -> CeBr3 front face 135 mm (was 95): the CeBr3 holder's 120 mm base clears the -x brick by ~5 mm
+#   - bricks start 70 mm in front of the fiber (was 40), so neither the beam to the spot nor the spot -> crystal
+#     rays touch them; every straight line from the source to the crystal still crosses both bricks
+# Rate cost vs the one-brick layout, from the solid angles alone: (95/100)^2 x (95/135)^2 ~ 0.45.
+#
+# Source
+/cebr3/geom/sourceDiameter 25
+/cebr3/geom/sourceThickness 3.2
+/cebr3/geom/activeDiameter 5
+/cebr3/geom/activeThickness 0.2
+# Collimator
+/cebr3/geom/collimatorMaterial W97
+/cebr3/geom/collimatorOD 50
+/cebr3/geom/collimatorLength 20
+/cebr3/geom/collimatorHole 3
+/cebr3/geom/collimatorToFiber -70.711
+# Fiber
+/cebr3/geom/fiberDiameter 2
+/cebr3/geom/fiberLength 240
+/cebr3/geom/cladFraction 0.03
+/cebr3/geom/teflonLayers 2
+/cebr3/geom/teflonLayerThickness 0.08
+/cebr3/geom/sipmSize 2
+/cebr3/geom/sipmThickness 0.5
+# CeBr3
+/cebr3/geom/fiberToCeBr3 95.459
+/cebr3/geom/frontCanOD 29
+/cebr3/geom/frontCanLength 26
+/cebr3/geom/rearCanOD 41
+/cebr3/geom/rearCanLength 36
+/cebr3/geom/canWall 0.5
+/cebr3/geom/crystalDiameter 25
+/cebr3/geom/crystalLength 25
+/cebr3/geom/windowThickness 1
+/cebr3/geom/sipmArrayThickness 0.5
+/cebr3/geom/pcbThickness 1.6
+# Table & box
+/cebr3/geom/tableTop -53.4
+/cebr3/geom/boxWall 19.05
+/cebr3/geom/holders true
+/cebr3/geom/table true
+/cebr3/geom/box true
+#
+# ---- placement (needs the /cebr3/place and /cebr3/brick commands, added to DetectorConstruction Nov 23 2026) ----
+#   source: exit-face centre at 100 mm along (1, 0, 1)/sqrt2 from the fiber centre, Ry(-135): beam along (-1, 0, -1)/sqrt2
+#   cebr3 : front-face centre at 135 mm along (-1, 0, 1)/sqrt2, Ry(-45): looks along (1, 0, -1)/sqrt2
+#   bricks: 101.6 x 50.8 x 203.2 rotated 90 deg about z -> 50.8 thick (x), 101.6 tall (y), 203.2 long (z),
+#           at x = +-25.4, y = tableTop + 50.8 = -2.6, z = 70 + 101.6 = 171.6
+#/cebr3/place/source 70.711 0 70.711 0 -135 0
+#/cebr3/place/fiber 0 0 0 0 0 0
+#/cebr3/place/cebr3 -95.459 0 95.459 0 -45 0
+#/cebr3/brick/add G4_Pb 101.6 50.8 203.2 25.4 -2.6 171.6 0 0 90
+#/cebr3/brick/add G4_Pb 101.6 50.8 203.2 -25.4 -2.6 171.6 0 0 90
