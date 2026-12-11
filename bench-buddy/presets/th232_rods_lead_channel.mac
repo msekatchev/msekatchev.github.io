@@ -1,18 +1,20 @@
 # Bench Buddy preset: Th-232 rods in a lead channel, for a long coincidence run over the winter break (Dec 11 2026).
-# Fiber and CeBr3 stay exactly where they were on Oct 30 (geometry.mac: fiber at the origin, CeBr3 front face 35 mm
-# behind it). The sealed source, tungsten collimator and source holder are removed (toggle "Source" off).
-# Source: 14 thoriated-tungsten welding rods (~2% Th-232, 3-4 mm diameter, 3-6 in long) in a plastic bag, lying along
-# the beam axis (z), pointing at the fiber and the CeBr3. Drawn as a 16 x 16 x 152.4 mm tungsten block (the longest
-# rods, 6 in), tips 20 mm from the fiber axis.
-# Rod supports: two posts identical to the fiber's (PLA, 51.4 mm to the slot, grooved channel piece on top, top at
-# y = +2.5), turned 90 deg so the groove runs along the beam, one near each end of the bundle (z = -40 and -150).
-# Drawn as plain 19 (x) x 55.9 (y) x 15 (z) blocks (feet and groove left out). The bundle lies on them, centre ~10 mm
-# above the fiber axis.
-# Shielding channel: three of the lab's 2 x 4 x 8 in lead bricks (26.3 lb each), 8 in along the beam:
-#   - two standing on edge (2 in thick in x, 4 in tall), inner faces 24 mm apart (x = +-12) to clear the 19 mm posts
-#   - one lying flat on top of them (4 in wide, 2 in thick), spanning the gap with ~39 mm resting on each side brick
-#   - all three start 15 mm in front of the fiber axis (z = -15) and run back to z = -218.2; open at both ends
-# The fiber posts sit at x = +-95 mm, z = -9.5..9.5, clear of the channel.
+# As set up on the bench (photos Dec 11), dimensions estimated from the photos: MEASURE before simulating
+#   (rod-face -> fiber distance, side-brick gap, top-brick overhang, rod lengths/diameters).
+# Fiber and CeBr3 exactly as on Oct 30 (geometry.mac: fiber at the origin, CeBr3 front face 35 mm behind it). The
+# sealed source, tungsten collimator and source holder are removed (toggle "Source" off).
+# Source: 14 thoriated-tungsten welding rods (W + ~2% ThO2), taped into a bundle, flat ends flush and facing the fiber
+# 15 mm from the fiber axis, pointed ends away. Drawn as 14 x 3.2 mm rods (1/8 in), lengths 76-152 mm (3-6 in),
+# packed 4-3-4-3 (hexagonal), resting on the notch bottoms of two posts (y = -2, like the fiber slot), so the bundle centre is
+# ~4 mm above the fiber axis. /cebr3/rod/add <material> <diameter> <length> <centre x y z> <rx ry rz>, axis along z.
+# Rod posts: two PLA posts like the fiber's, with a wider notch, at z = -22.5 and -52.5 (15 mm thick along the beam,
+# 22 mm wide); drawn as plain blocks from the table to the notch bottom (feet and notch left out).
+# Shielding: three 2 x 4 x 8 in lead bricks (26.3 lb each):
+#   - two standing on edge along the beam (2 in thick in x, 4 in tall), inner faces 40 mm apart (x = +-20) to clear
+#     the posts and their feet, from 15 mm in front of the fiber axis (z = -15) back to z = -218.2
+#   - one lying flat on top, along the beam, pushed forward so it overhangs the fiber and the CeBr3 holder: from
+#     z = +60 back to z = -143.2 (resting on the side bricks from z = -15 back; its centre of mass at z = -41.6 is
+#     over them), bottom at 4 in (y = +48.2), ~22 mm above the CeBr3 holder.
 #
 # Source
 /cebr3/geom/sourceDiameter 25
@@ -52,16 +54,27 @@
 /cebr3/geom/table true
 /cebr3/geom/box true
 #
-# ---- Bench Buddy extras (no sealed source; bricks need the /cebr3/brick commands) ----
+# ---- Bench Buddy extras (no sealed source; rods and bricks need the /cebr3/rod and /cebr3/brick commands) ----
 #/cebr3/geom/source false
-#   rods: 16 x 16 x 152.4 W at (0, 10.5, -96.2): bottom on the post tops (y = +2.5)
-#   posts: 19 x 55.9 x 15 plastic (PLA) at (0, -25.45, -40) and (0, -25.45, -150): table (-53.4) to +2.5
-#   side bricks: 101.6 x 50.8 x 203.2 rotated 90 deg about z -> 50.8 (x) x 101.6 (y) x 203.2 (z),
-#                at x = +-37.4, y = tableTop + 50.8 = -2.6, z = -15 - 101.6 = -116.6
-#   top brick:   101.6 (x) x 50.8 (y) x 203.2 (z) at y = tableTop + 101.6 + 25.4 = 73.6
-#/cebr3/brick/add G4_W 16 16 152.4 0 10.5 -96.2 0 0 0
-#/cebr3/brick/add G4_POLYETHYLENE 19 55.9 15 0 -25.45 -40 0 0 0
-#/cebr3/brick/add G4_POLYETHYLENE 19 55.9 15 0 -25.45 -150 0 0 0
-#/cebr3/brick/add G4_Pb 101.6 50.8 203.2 37.4 -2.6 -116.6 0 0 90
-#/cebr3/brick/add G4_Pb 101.6 50.8 203.2 -37.4 -2.6 -116.6 0 0 90
-#/cebr3/brick/add G4_Pb 101.6 50.8 203.2 0 73.6 -116.6 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 152.4 -3.2 2.371 -91.2 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 152.4 0.0 2.371 -91.2 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 139.7 3.2 2.371 -84.85 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 139.7 -4.8 -0.4 -84.85 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 127 -1.6 -0.4 -78.5 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 127 1.6 -0.4 -78.5 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 114.3 4.8 -0.4 -72.15 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 114.3 -4.8 5.143 -72.15 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 101.6 -1.6 5.143 -65.8 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 101.6 1.6 5.143 -65.8 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 88.9 4.8 5.143 -59.45 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 88.9 -3.2 7.914 -59.45 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 76.2 0.0 7.914 -53.1 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 76.2 3.2 7.914 -53.1 0 0 0
+#   posts: 22 x 51.4 x 15 PLA (drawn as polyethylene) at (0, -27.7, -22.5) and (0, -27.7, -52.5): table to y = -2
+#/cebr3/brick/add G4_POLYETHYLENE 22 51.4 15 0 -27.7 -22.5 0 0 0
+#/cebr3/brick/add G4_POLYETHYLENE 22 51.4 15 0 -27.7 -52.5 0 0 0
+#   side bricks: 101.6 x 50.8 x 203.2 rotated 90 deg about z -> 50.8 (x) x 101.6 (y) x 203.2 (z), x = +-45.4
+#/cebr3/brick/add G4_Pb 101.6 50.8 203.2 45.4 -2.6 -116.6 0 0 90
+#/cebr3/brick/add G4_Pb 101.6 50.8 203.2 -45.4 -2.6 -116.6 0 0 90
+#   top brick: 101.6 (x) x 50.8 (y) x 203.2 (z), y = tableTop + 101.6 + 25.4 = 73.6, front at z = +60
+#/cebr3/brick/add G4_Pb 101.6 50.8 203.2 0 73.6 -41.6 0 0 0

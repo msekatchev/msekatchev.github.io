@@ -60,7 +60,8 @@ function defaultState() {
       cebr3: { pos: [0, 0, DEFAULT_PARAMS.fiberToCeBr3], rot: [0, 0, 0] },
     },
     bricks: [defaultBrick()],
-    show: { table: true, box: true, lid: false, holders: true, xray: false, photons: true, source: true },
+    show: { table: true, box: true, lid: false, holders: true, xray: false, photons: true, source: true, rods: true },
+    rods: [],
   };
 }
 
@@ -217,6 +218,17 @@ function buildBrick(b) {
   return [m];
 }
 
+// Rod sources (e.g. thoriated-tungsten welding rods): cylinders along their local z, centred at pos, R = Rz*Ry*Rx.
+// Drawn from state.rods (presets / imported macros); not draggable, not in the overlap check.
+const rodsGroup = new THREE.Group();
+function buildRods() {
+  return (state.rods || []).map((r) => {
+    const m = mesh(tubeZ(0, r.d / 2, r.L, -r.L / 2, 20), mat(0xb9b3c9, { metal: 0.7, rough: 0.3 }), "Th-232 rod");
+    m.position.fromArray(r.pos); m.rotation.set(...r.rot.map(THREE.MathUtils.degToRad), "ZYX");
+    return m;
+  });
+}
+
 // table hole pattern (M6 on 25 mm pitch) as a tiny canvas texture
 function holeTexture() {
   const c = document.createElement("canvas"); c.width = c.height = 64;
@@ -304,6 +316,9 @@ function rebuildAll() {
     scene.remove(groups[id]); disposeTree(groups[id]); delete groups[id];
   }
   for (const b of state.bricks) { if (!groups[b.id]) newGroup(b.id, "brick"); fill(groups[b.id], buildBrick(b)); }
+  if (!rodsGroup.parent) scene.add(rodsGroup);
+  for (const c of [...rodsGroup.children]) { rodsGroup.remove(c); disposeTree(c); }
+  buildRods().forEach((m) => rodsGroup.add(m));
   for (const c of [...tableGroup.children]) { tableGroup.remove(c); disposeTree(c); }
   for (const c of [...boxGroup.children]) { boxGroup.remove(c); disposeTree(c); }
   buildTable(p).forEach((m) => tableGroup.add(m));
@@ -338,6 +353,8 @@ function readTransform(g) {
 function applyShow() {
   const s = state.show, xr = s.xray;
   if (s.source === undefined) s.source = true;      // states saved before the source toggle existed
+  if (s.rods === undefined) s.rods = true;
+  rodsGroup.visible = s.rods;
   tableGroup.visible = s.table;
   boxGroup.visible = s.box;
   scene.traverse((o) => {
@@ -544,6 +561,8 @@ function exportMacro() {
     const s = state.parts[id];
     ext.push(`#/cebr3/place/${id} ${s.pos.map(f3).join(" ")} ${s.rot.map(f3).join(" ")}`);
   }
+  for (const r of state.rods || [])
+    ext.push(`#/cebr3/rod/add ${r.material} ${f3(r.d)} ${f3(r.L)} ${r.pos.map(f3).join(" ")} ${r.rot.map(f3).join(" ")}`);
   for (const b of state.bricks)
     ext.push(`#/cebr3/brick/add ${b.material} ${b.dims.map(f3).join(" ")} ${b.pos.map(f3).join(" ")} ${b.rot.map(f3).join(" ")}`);
   if (ext.length) {
@@ -554,12 +573,13 @@ function exportMacro() {
     L.push("#   /cebr3/place/<part> x y z rx ry rz             part = source (origin: collimator exit face),");
     L.push("#                                                  fiber (fiber centre), cebr3 (front-can face)");
     L.push("#   /cebr3/brick/add <material> dx dy dz x y z rx ry rz   (box centred at x y z)");
+    L.push("#   /cebr3/rod/add <material> diameter length x y z rx ry rz   (source rod: cylinder along its z, centred at x y z)");
     L.push(...ext);
   }
   return L.join("\n") + "\n";
 }
 function importMacro(text) {
-  const s = defaultState(); s.bricks = []; s.show = { ...state.show, source: true };
+  const s = defaultState(); s.bricks = []; s.rods = []; s.show = { ...state.show, source: true, rods: true };
   let sawGeom = false;
   for (let line of text.split(/\r?\n/)) {
     line = line.trim();
@@ -578,12 +598,16 @@ function importMacro(text) {
     }
     const pm = cmd.match(/^\/cebr3\/place\/(source|fiber|cebr3)$/);
     if (pm && args.length >= 6) { s.parts[pm[1]] = { pos: args.slice(0, 3).map(Number), rot: args.slice(3, 6).map(Number) }; s[`_placed_${pm[1]}`] = true; continue; }
+    if (cmd === "/cebr3/rod/add" && args.length >= 9) {
+      s.rods.push({ material: args[0], d: Number(args[1]), L: Number(args[2]), pos: args.slice(3, 6).map(Number), rot: args.slice(6, 9).map(Number) });
+      continue;
+    }
     if (cmd === "/cebr3/brick/add" && args.length >= 10) {
       s.bricks.push({ id: "brick" + Date.now() + "_" + s.bricks.length, material: args[0], dims: args.slice(1, 4).map(Number),
                       pos: args.slice(4, 7).map(Number), rot: args.slice(7, 10).map(Number) });
     }
   }
-  if (!sawGeom && !s.bricks.length) { toast("No /cebr3/ commands found 🤔"); return; }
+  if (!sawGeom && !s.bricks.length && !s.rods.length) { toast("No /cebr3/ commands found 🤔"); return; }
   if (!s._placed_source) s.parts.source.pos = [0, 0, -s.params.collimatorToFiber];
   if (!s._placed_cebr3) s.parts.cebr3.pos = [0, 0, s.params.fiberToCeBr3];
   delete s._placed_source; delete s._placed_cebr3; delete s._placed_fiber;
@@ -644,6 +668,12 @@ function renderPartList() {
   };
   for (const id of ["source", "fiber", "cebr3"]) row(id, PART_INFO[id].emoji, PART_INFO[id].name, PART_INFO[id].sub);
   state.bricks.forEach((b, i) => row(b.id, "🧱", `Brick ${i + 1}`, `${brickLabel(b)} · ${b.material.replace("G4_", "")}`));
+  const rods = state.rods || [];
+  if (rods.length) {
+    const Ls = rods.map((r) => r.L), ds = [...new Set(rods.map((r) => r.d))];
+    row("rods", "☢️", `Source rods (${rods.length})`, `${rods[0].material} · Ø${ds.join("/")} · ${Math.min(...Ls).toFixed(0)}–${Math.max(...Ls).toFixed(0)} mm`,
+        { static: true, toggle: "rods" });
+  }
   row("table", "🛠️", "Optical table", "honeycomb · 900 × 1200 mm", { static: true, toggle: "table" });
   row("box", "🪵", "Plywood box", "41 × 17 × 12 in", { static: true, toggle: "box" });
 }
