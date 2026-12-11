@@ -12,9 +12,9 @@
 # Shielding: three 2 x 4 x 8 in lead bricks (26.3 lb each):
 #   - two standing on edge along the beam (2 in thick in x, 4 in tall), inner faces 40 mm apart (x = +-20) to clear
 #     the posts and their feet, from 15 mm in front of the fiber axis (z = -15) back to z = -218.2
-#   - one lying flat on top, along the beam, pushed forward so it overhangs the fiber and the CeBr3 holder: from
-#     z = +60 back to z = -143.2 (resting on the side bricks from z = -15 back; its centre of mass at z = -41.6 is
-#     over them), bottom at 4 in (y = +48.2), ~22 mm above the CeBr3 holder.
+#   - one lying flat on top of them, along the beam, lined up with them (z = -15 to -218.2), bottom at 4 in (y = +48.2).
+#     (Was first pushed forward over the fiber and CeBr3; moved back Dec 11: closes the rod channel, keeps lead
+#     away from the detectors.)
 #
 # Source
 /cebr3/geom/sourceDiameter 25
@@ -76,5 +76,5 @@
 #   side bricks: 101.6 x 50.8 x 203.2 rotated 90 deg about z -> 50.8 (x) x 101.6 (y) x 203.2 (z), x = +-45.4
 #/cebr3/brick/add G4_Pb 101.6 50.8 203.2 45.4 -2.6 -116.6 0 0 90
 #/cebr3/brick/add G4_Pb 101.6 50.8 203.2 -45.4 -2.6 -116.6 0 0 90
-#   top brick: 101.6 (x) x 50.8 (y) x 203.2 (z), y = tableTop + 101.6 + 25.4 = 73.6, front at z = +60
-#/cebr3/brick/add G4_Pb 101.6 50.8 203.2 0 73.6 -41.6 0 0 0
+#   top brick: 101.6 (x) x 50.8 (y) x 203.2 (z), y = tableTop + 101.6 + 25.4 = 73.6, lined up with the side bricks
+#/cebr3/brick/add G4_Pb 101.6 50.8 203.2 0 73.6 -116.6 0 0 0
