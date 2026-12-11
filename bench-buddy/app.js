@@ -8,6 +8,7 @@ import { TransformControls } from "three/addons/controls/TransformControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
 
 // ------------------------------------------------------------------ defaults (geometry.mac)
 const DEFAULT_PARAMS = {
@@ -62,6 +63,7 @@ function defaultState() {
     bricks: [defaultBrick()],
     show: { table: true, box: true, lid: false, holders: true, xray: false, photons: true, source: true, rods: true },
     rods: [],
+    stls: [],
   };
 }
 
@@ -229,6 +231,25 @@ function buildRods() {
   });
 }
 
+// Printed parts from STL files (mm, file frame): e.g. the rod holders. state.stls = [{file, material, pos, rot}],
+// from presets / imported macros; not draggable, not in the overlap check; shown with the other holders.
+const stlGroup = new THREE.Group(), stlCache = new Map(), stlLoader = new STLLoader();
+function loadSTL(file) {
+  if (!stlCache.has(file)) stlCache.set(file, new Promise((ok, bad) => stlLoader.load(file, (g) => { g.computeVertexNormals(); ok(g); }, undefined, bad)));
+  return stlCache.get(file);
+}
+function buildSTLs() {
+  for (const c of [...stlGroup.children]) { stlGroup.remove(c); c.material?.dispose?.(); }   // geometry is shared (cache)
+  for (const it of state.stls || []) {
+    loadSTL(it.file).then((g) => {
+      if (!(state.stls || []).includes(it)) return;                         // state changed while loading
+      const m = mesh(g, PALETTE.pla(), "Printed part (" + it.file.split("/").pop() + ")", { holder: true, housing: true });
+      m.position.fromArray(it.pos); m.rotation.set(...it.rot.map(THREE.MathUtils.degToRad), "ZYX");
+      stlGroup.add(m); applyShow();
+    }).catch(() => toast("Could not load " + it.file + " 🤔"));
+  }
+}
+
 // table hole pattern (M6 on 25 mm pitch) as a tiny canvas texture
 function holeTexture() {
   const c = document.createElement("canvas"); c.width = c.height = 64;
@@ -317,6 +338,8 @@ function rebuildAll() {
   }
   for (const b of state.bricks) { if (!groups[b.id]) newGroup(b.id, "brick"); fill(groups[b.id], buildBrick(b)); }
   if (!rodsGroup.parent) scene.add(rodsGroup);
+  if (!stlGroup.parent) scene.add(stlGroup);
+  buildSTLs();
   for (const c of [...rodsGroup.children]) { rodsGroup.remove(c); disposeTree(c); }
   buildRods().forEach((m) => rodsGroup.add(m));
   for (const c of [...tableGroup.children]) { tableGroup.remove(c); disposeTree(c); }
@@ -561,6 +584,8 @@ function exportMacro() {
     const s = state.parts[id];
     ext.push(`#/cebr3/place/${id} ${s.pos.map(f3).join(" ")} ${s.rot.map(f3).join(" ")}`);
   }
+  for (const it of state.stls || [])
+    ext.push(`#/cebr3/stl/add ${it.file} ${it.material} ${it.pos.map(f3).join(" ")} ${it.rot.map(f3).join(" ")}`);
   for (const r of state.rods || [])
     ext.push(`#/cebr3/rod/add ${r.material} ${f3(r.d)} ${f3(r.L)} ${r.pos.map(f3).join(" ")} ${r.rot.map(f3).join(" ")}`);
   for (const b of state.bricks)
@@ -574,12 +599,13 @@ function exportMacro() {
     L.push("#                                                  fiber (fiber centre), cebr3 (front-can face)");
     L.push("#   /cebr3/brick/add <material> dx dy dz x y z rx ry rz   (box centred at x y z)");
     L.push("#   /cebr3/rod/add <material> diameter length x y z rx ry rz   (source rod: cylinder along its z, centred at x y z)");
+    L.push("#   /cebr3/stl/add <file.stl> <material> x y z rx ry rz   (printed part: STL in mm, its origin placed at x y z)");
     L.push(...ext);
   }
   return L.join("\n") + "\n";
 }
 function importMacro(text) {
-  const s = defaultState(); s.bricks = []; s.rods = []; s.show = { ...state.show, source: true, rods: true };
+  const s = defaultState(); s.bricks = []; s.rods = []; s.stls = []; s.show = { ...state.show, source: true, rods: true };
   let sawGeom = false;
   for (let line of text.split(/\r?\n/)) {
     line = line.trim();
@@ -598,6 +624,10 @@ function importMacro(text) {
     }
     const pm = cmd.match(/^\/cebr3\/place\/(source|fiber|cebr3)$/);
     if (pm && args.length >= 6) { s.parts[pm[1]] = { pos: args.slice(0, 3).map(Number), rot: args.slice(3, 6).map(Number) }; s[`_placed_${pm[1]}`] = true; continue; }
+    if (cmd === "/cebr3/stl/add" && args.length >= 8) {
+      s.stls.push({ file: args[0], material: args[1], pos: args.slice(2, 5).map(Number), rot: args.slice(5, 8).map(Number) });
+      continue;
+    }
     if (cmd === "/cebr3/rod/add" && args.length >= 9) {
       s.rods.push({ material: args[0], d: Number(args[1]), L: Number(args[2]), pos: args.slice(3, 6).map(Number), rot: args.slice(6, 9).map(Number) });
       continue;
@@ -607,7 +637,7 @@ function importMacro(text) {
                       pos: args.slice(4, 7).map(Number), rot: args.slice(7, 10).map(Number) });
     }
   }
-  if (!sawGeom && !s.bricks.length && !s.rods.length) { toast("No /cebr3/ commands found 🤔"); return; }
+  if (!sawGeom && !s.bricks.length && !s.rods.length && !s.stls.length) { toast("No /cebr3/ commands found 🤔"); return; }
   if (!s._placed_source) s.parts.source.pos = [0, 0, -s.params.collimatorToFiber];
   if (!s._placed_cebr3) s.parts.cebr3.pos = [0, 0, s.params.fiberToCeBr3];
   delete s._placed_source; delete s._placed_cebr3; delete s._placed_fiber;
@@ -668,6 +698,9 @@ function renderPartList() {
   };
   for (const id of ["source", "fiber", "cebr3"]) row(id, PART_INFO[id].emoji, PART_INFO[id].name, PART_INFO[id].sub);
   state.bricks.forEach((b, i) => row(b.id, "🧱", `Brick ${i + 1}`, `${brickLabel(b)} · ${b.material.replace("G4_", "")}`));
+  const stls = state.stls || [];
+  if (stls.length) row("stls", "🖨️", `Printed parts (${stls.length})`, [...new Set(stls.map((t) => t.file.split("/").pop()))].join(", "),
+                      { static: true, toggle: "holders" });
   const rods = state.rods || [];
   if (rods.length) {
     const Ls = rods.map((r) => r.L), ds = [...new Set(rods.map((r) => r.d))];

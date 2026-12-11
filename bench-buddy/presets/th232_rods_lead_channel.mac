@@ -5,13 +5,14 @@
 # sealed source, tungsten collimator and source holder are removed (toggle "Source" off).
 # Source: 14 thoriated-tungsten welding rods (W + ~2% ThO2), taped into a bundle, flat ends flush and facing the fiber
 # 15 mm from the fiber axis, pointed ends away. Drawn as 14 x 3.2 mm rods (1/8 in), lengths 76-152 mm (3-6 in),
-# packed 4-3-4-3 (hexagonal), resting on the notch bottoms of two posts (y = -2, like the fiber slot), so the bundle centre is
-# ~4 mm above the fiber axis. /cebr3/rod/add <material> <diameter> <length> <centre x y z> <rx ry rz>, axis along z.
-# Rod posts: two PLA posts like the fiber's, with a wider notch, at z = -22.5 and -52.5 (15 mm thick along the beam,
-# 22 mm wide); drawn as plain blocks from the table to the notch bottom (feet and notch left out).
+# stacked 3-4-3-4 with the bottom row in the holders' notch (bundle centre ~0.3 mm below the fiber axis).
+# /cebr3/rod/add <material> <diameter> <length> <centre x y z> <rx ry rz>, axis along z.
+# Rod holders: two PLA holders, models/source-holder-CsI-vertical-v2.stl (53.4 mm tall, 15 x 25 mm upright, 12 mm wide
+# x 6 mm deep notch on top, so the notch bottom is 6 mm below the fiber axis; 15 mm foot with an M6 hole). Notch along
+# the beam, feet pointing back, uprights centred at z = -22.5 (front face flush with the rod faces) and z = -55.
 # Shielding: three 2 x 4 x 8 in lead bricks (26.3 lb each):
-#   - two standing on edge along the beam (2 in thick in x, 4 in tall), inner faces 40 mm apart (x = +-20) to clear
-#     the posts and their feet, from 15 mm in front of the fiber axis (z = -15) back to z = -218.2
+#   - two standing on edge along the beam (2 in thick in x, 4 in tall), inner faces 30 mm apart (x = +-15) around
+#     the 25 mm wide holders, from 15 mm in front of the fiber axis (z = -15) back to z = -218.2
 #   - one lying flat on top of them, along the beam, lined up with them (z = -15 to -218.2), bottom at 4 in (y = +48.2).
 #     (Was first pushed forward over the fiber and CeBr3; moved back Dec 11: closes the rod channel, keeps lead
 #     away from the detectors.)
@@ -56,25 +57,26 @@
 #
 # ---- Bench Buddy extras (no sealed source; rods and bricks need the /cebr3/rod and /cebr3/brick commands) ----
 #/cebr3/geom/source false
-#/cebr3/rod/add W_ThO2_2pct 3.2 152.4 -3.2 2.371 -91.2 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 152.4 0.0 2.371 -91.2 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 139.7 3.2 2.371 -84.85 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 139.7 -4.8 -0.4 -84.85 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 127 -1.6 -0.4 -78.5 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 127 1.6 -0.4 -78.5 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 114.3 4.8 -0.4 -72.15 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 114.3 -4.8 5.143 -72.15 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 101.6 -1.6 5.143 -65.8 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 101.6 1.6 5.143 -65.8 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 88.9 4.8 5.143 -59.45 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 88.9 -3.2 7.914 -59.45 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 76.2 0.0 7.914 -53.1 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 76.2 3.2 7.914 -53.1 0 0 0
-#   posts: 22 x 51.4 x 15 PLA (drawn as polyethylene) at (0, -27.7, -22.5) and (0, -27.7, -52.5): table to y = -2
-#/cebr3/brick/add G4_POLYETHYLENE 22 51.4 15 0 -27.7 -22.5 0 0 0
-#/cebr3/brick/add G4_POLYETHYLENE 22 51.4 15 0 -27.7 -52.5 0 0 0
-#   side bricks: 101.6 x 50.8 x 203.2 rotated 90 deg about z -> 50.8 (x) x 101.6 (y) x 203.2 (z), x = +-45.4
-#/cebr3/brick/add G4_Pb 101.6 50.8 203.2 45.4 -2.6 -116.6 0 0 90
-#/cebr3/brick/add G4_Pb 101.6 50.8 203.2 -45.4 -2.6 -116.6 0 0 90
+#/cebr3/rod/add W_ThO2_2pct 3.2 152.4 -4.8 -1.629 -91.2 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 152.4 -1.6 -1.629 -91.2 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 139.7 1.6 -1.629 -84.85 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 139.7 4.8 -1.629 -84.85 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 127 -3.2 1.143 -78.5 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 127 0.0 1.143 -78.5 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 114.3 3.2 1.143 -72.15 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 114.3 -3.2 -4.4 -72.15 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 101.6 0.0 -4.4 -65.8 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 101.6 3.2 -4.4 -65.8 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 88.9 -4.8 3.914 -59.45 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 88.9 -1.6 3.914 -59.45 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 76.2 1.6 3.914 -53.1 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 76.2 4.8 3.914 -53.1 0 0 0
+#   rod holders: models/source-holder-CsI-vertical-v2.stl (PLA), origin at the upright's bottom centre, rotated (0, 90, 90):
+#                notch along the beam, foot (M6 screw) pointing back (-z); uprights centred at z = -22.5 and -55
+#/cebr3/stl/add models/source-holder-CsI-vertical-v2.stl PLA 0 -53.4 -22.5 0 90 90
+#/cebr3/stl/add models/source-holder-CsI-vertical-v2.stl PLA 0 -53.4 -55 0 90 90
+#   side bricks: 101.6 x 50.8 x 203.2 rotated 90 deg about z -> 50.8 (x) x 101.6 (y) x 203.2 (z), x = +-40.4
+#/cebr3/brick/add G4_Pb 101.6 50.8 203.2 40.4 -2.6 -116.6 0 0 90
+#/cebr3/brick/add G4_Pb 101.6 50.8 203.2 -40.4 -2.6 -116.6 0 0 90
 #   top brick: 101.6 (x) x 50.8 (y) x 203.2 (z), y = tableTop + 101.6 + 25.4 = 73.6, lined up with the side bricks
 #/cebr3/brick/add G4_Pb 101.6 50.8 203.2 0 73.6 -116.6 0 0 0
