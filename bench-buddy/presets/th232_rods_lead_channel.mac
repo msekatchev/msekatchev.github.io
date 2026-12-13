@@ -5,7 +5,8 @@
 # sealed source, tungsten collimator and source holder are removed (toggle "Source" off).
 # Source: 14 thoriated-tungsten welding rods (W + ~2% ThO2), taped into a bundle, flat ends flush and facing the fiber
 # 15 mm from the fiber axis, pointed ends away. Drawn as 14 x 3.2 mm rods (1/8 in), lengths 76-152 mm (3-6 in),
-# stacked 3-4-3-4 with the bottom row in the holders' notch (bundle centre ~0.3 mm below the fiber axis).
+# stacked 3-2-3-4-2 (hexagonal, 3.21 mm pitch) so every rod below the notch top fits the 12 mm notch; bundle
+# centre ~0.6 mm above the fiber axis.
 # /cebr3/rod/add <material> <diameter> <length> <centre x y z> <rx ry rz>, axis along z.
 # Rod holders: two PLA holders, models/source-holder-CsI-vertical-v2.stl (53.4 mm tall, 15 x 25 mm upright, 12 mm wide
 # x 6 mm deep notch on top, so the notch bottom is 6 mm below the fiber axis; 15 mm foot with an M6 hole). Notch along
@@ -57,20 +58,20 @@
 #
 # ---- Bench Buddy extras (no sealed source; rods and bricks need the /cebr3/rod and /cebr3/brick commands) ----
 #/cebr3/geom/source false
-#/cebr3/rod/add W_ThO2_2pct 3.2 152.4 -4.8 -1.629 -91.2 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 152.4 -1.6 -1.629 -91.2 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 139.7 1.6 -1.629 -84.85 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 139.7 4.8 -1.629 -84.85 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 127 -3.2 1.143 -78.5 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 127 0.0 1.143 -78.5 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 114.3 3.2 1.143 -72.15 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 114.3 -3.2 -4.4 -72.15 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 101.6 0.0 -4.4 -65.8 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 101.6 3.2 -4.4 -65.8 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 88.9 -4.8 3.914 -59.45 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 88.9 -1.6 3.914 -59.45 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 76.2 1.6 3.914 -53.1 0 0 0
-#/cebr3/rod/add W_ThO2_2pct 3.2 76.2 4.8 3.914 -53.1 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 152.4 -1.605 -1.61 -91.2 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 152.4 1.605 -1.61 -91.2 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 139.7 -3.21 1.17 -84.85 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 139.7 0.0 1.17 -84.85 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 127 3.21 1.17 -78.5 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 127 -4.815 3.95 -78.5 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 114.3 -1.605 3.95 -72.15 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 114.3 1.605 3.95 -72.15 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 101.6 4.815 3.95 -65.8 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 101.6 -3.21 6.73 -65.8 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 88.9 -3.21 -4.39 -59.45 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 88.9 0.0 -4.39 -59.45 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 76.2 3.21 -4.39 -53.1 0 0 0
+#/cebr3/rod/add W_ThO2_2pct 3.2 76.2 3.21 6.73 -53.1 0 0 0
 #   rod holders: models/source-holder-CsI-vertical-v2.stl (PLA), origin at the upright's bottom centre, rotated (0, 90, 90):
 #                notch along the beam, foot (M6 screw) pointing back (-z); uprights centred at z = -22.5 and -55
 #/cebr3/stl/add models/source-holder-CsI-vertical-v2.stl PLA 0 -53.4 -22.5 0 90 90
